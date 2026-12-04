@@ -2,13 +2,19 @@
   "name": "cucumber-hello-world",
   "version": "1.0.0",
   "private": true,
-  "description": "A minimal Cucumber.js hello world project",
-  "main": "src/index.js",
+  "type": "module",
+  "description": "A minimal Cucumber.js hello world project in TypeScript and ESM",
+  "main": "src/index.ts",
   "scripts": {
-    "test": "cucumber-js"
+    "test": "cucumber-js --config cucumber.mts",
+    "test:local": "cucumber-js --config cucumber.mts -p local",
+    "test:ci": "cucumber-js --config cucumber.mts -p ci",
+    "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
   "devDependencies": {
-    "@cucumber/cucumber": "^13.3.0"
+    "@cucumber/cucumber": "^13.3.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
