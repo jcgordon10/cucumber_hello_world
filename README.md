@@ -320,3 +320,7 @@ outbound network access.
 3. Add the registration to the matching `src/support/steps/*.steps.ts`.
 4. Add the implementation to the sibling `src/support/steps/*.actions.ts`,
    delegating reusable UI or HTTP behavior to a page object or client.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
