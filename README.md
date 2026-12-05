@@ -25,8 +25,7 @@ npm run test:ui        # only @ui scenarios (headless Chromium)
 npm run test:ui:headed # same, with a visible browser and slow-motion
 npm run codegen        # record browser actions into Playwright code
 npm run check          # Biome: apply safe fixes (format, lint, imports)
-npm run check:ci       # Biome: read-only check for CI, fails on any diff
-npm run check:write    # alias for `check`
+npx biome check .      # Biome: read-only check, fails on any diff
 npm run typecheck      # tsc --noEmit
 ```
 
@@ -116,8 +115,7 @@ semicolons, and a 100-column line width. Gherkin files are excluded because
 Biome doesn't support them.
 
 - `npm run check` — writes safe fixes: formatting, lint, and import sorting.
-- `npm run check:ci` — read-only; fails if anything would change (use in CI).
-- `npm run check:write` — alias for `check`.
+- `npx biome check .` — read-only; fails if anything would change (use in CI).
 - `npm run format` — formatting only; `npm run lint` — safe lint fixes only.
 - `npm run typecheck` — TypeScript type checking, separate from Biome.
 

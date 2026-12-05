@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "description": "A minimal Cucumber.js hello world project in TypeScript and ESM",
-  "main": "src/index.ts",
   "scripts": {
     "test": "cucumber-js --config cucumber.mts",
     "test:local": "cucumber-js --config cucumber.mts -p local",
