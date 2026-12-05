@@ -2,6 +2,7 @@
 
 A minimal [Cucumber.js](https://github.com/cucumber/cucumber-js) project written
 entirely in TypeScript, using native ES modules and Node's built-in type stripping.
+It includes a plain unit-style scenario and a real HTTP test against a public API.
 
 ## Install
 
@@ -24,11 +25,17 @@ npm run typecheck    # tsc --noEmit
 cucumber.mts                # config + profiles (loaded with --config)
 tsconfig.json               # type-checking contract, not used at runtime
 src/index.ts                # application code under test
+src/todo-api.ts             # small HTTP client for the public todo API
 src/support/world.ts        # typed World, shares worldParameters with steps
-src/support/steps.ts        # step definitions
+src/support/steps.ts        # greeting step definitions
+src/support/api.steps.ts    # API step definitions
 features/greeting.feature   # only .feature files live here
+features/api.feature        # public API scenario
 reports/                    # generated, timestamped HTML/JUnit reports (ignored)
 ```
+
+The API scenario calls `https://jsonplaceholder.typicode.com/todos/1`. Override
+the base URL with `API_BASE_URL` if you want to point it elsewhere.
 
 ## Profiles
 

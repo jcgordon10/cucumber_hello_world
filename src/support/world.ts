@@ -1,11 +1,14 @@
 import { World, setWorldConstructor } from '@cucumber/cucumber'
+import type { ApiResponse, Todo } from '../todo-api.ts'
 
-export interface GreetingParameters {
+export interface TestParameters {
   baseUrl: string
+  apiBaseUrl: string
 }
 
-export class GreetingWorld extends World<GreetingParameters> {
+export class TestWorld extends World<TestParameters> {
   whatIHeard = ''
+  apiResponse: ApiResponse<Todo> | undefined = undefined
 }
 
-setWorldConstructor(GreetingWorld)
+setWorldConstructor(TestWorld)

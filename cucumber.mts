@@ -11,6 +11,7 @@ const common = {
   import: ['src/support/**/*.ts'],
   worldParameters: {
     baseUrl: process.env.APP_URL ?? 'http://localhost:3000',
+    apiBaseUrl: process.env.API_BASE_URL ?? 'https://jsonplaceholder.typicode.com',
   },
 } satisfies Partial<IConfiguration>
 
