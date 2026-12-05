@@ -8,7 +8,7 @@ const junitReport = `junit:${reportsDir}/junit-${stamp}.xml`
 
 // Shared across every profile so environment-specific values aren't repeated.
 const common = {
-  import: ['features/support/**/*.ts'],
+  import: ['src/support/**/*.ts'],
   worldParameters: {
     baseUrl: process.env.APP_URL ?? 'http://localhost:3000',
   },

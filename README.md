@@ -24,9 +24,9 @@ npm run typecheck    # tsc --noEmit
 cucumber.mts                # config + profiles (loaded with --config)
 tsconfig.json               # type-checking contract, not used at runtime
 src/index.ts                # application code under test
-features/greeting.feature   # plain-language scenario
-features/support/world.ts   # typed World, shares worldParameters with steps
-features/support/steps.ts   # step definitions
+src/support/world.ts        # typed World, shares worldParameters with steps
+src/support/steps.ts        # step definitions
+features/greeting.feature   # only .feature files live here
 reports/                    # generated, timestamped HTML/JUnit reports (ignored)
 ```
 
@@ -81,4 +81,4 @@ For a hosted, shareable report instead of a local file, Cucumber supports
 
 1. Write the scenario in a `.feature` file under `features/`.
 2. Run `npm test`; undefined steps are printed as snippets.
-3. Implement the snippets in `features/support/steps.ts`.
+3. Implement the snippets in `src/support/steps.ts`.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { When, Then } from '@cucumber/cucumber'
-import { Greeter } from '../../src/index.ts'
+import { Greeter } from '../index.ts'
 import type { GreetingWorld } from './world.ts'
 
 When('the greeter says hello', function (this: GreetingWorld) {
