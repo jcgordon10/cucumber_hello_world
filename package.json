@@ -13,10 +13,11 @@
     "test:ui:headed": "HEADED=1 cucumber-js --config cucumber.mts --tags @ui",
     "codegen": "playwright codegen",
     "install:browsers": "playwright install chromium",
-    "check": "biome check .",
+    "check": "biome check --write .",
+    "check:ci": "biome check .",
     "check:write": "biome check --write .",
     "format": "biome format --write .",
-    "lint": "biome lint .",
+    "lint": "biome lint --write .",
     "typecheck": "tsc --noEmit"
   },
   "license": "MIT",

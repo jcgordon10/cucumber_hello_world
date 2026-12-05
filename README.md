@@ -24,8 +24,9 @@ npm run test:ci        # ci profile: progress + HTML + JUnit, one retry
 npm run test:ui        # only @ui scenarios (headless Chromium)
 npm run test:ui:headed # same, with a visible browser and slow-motion
 npm run codegen        # record browser actions into Playwright code
-npm run check          # Biome: format, lint, and import-order check (no writes)
-npm run check:write    # apply Biome formatting, lint fixes, and import sorting
+npm run check          # Biome: apply safe fixes (format, lint, imports)
+npm run check:ci       # Biome: read-only check for CI, fails on any diff
+npm run check:write    # alias for `check`
 npm run typecheck      # tsc --noEmit
 ```
 
@@ -114,9 +115,10 @@ It is configured in `biome.json` with 2-space indentation, single quotes, no
 semicolons, and a 100-column line width. Gherkin files are excluded because
 Biome doesn't support them.
 
-- `npm run check` — read-only; fails if formatting, lint, or import order is off.
-- `npm run check:write` — applies all safe fixes and rewrites files.
-- `npm run format` / `npm run lint` — run just one tool.
+- `npm run check` — writes safe fixes: formatting, lint, and import sorting.
+- `npm run check:ci` — read-only; fails if anything would change (use in CI).
+- `npm run check:write` — alias for `check`.
+- `npm run format` — formatting only; `npm run lint` — safe lint fixes only.
 - `npm run typecheck` — TypeScript type checking, separate from Biome.
 
 `.editorconfig` sets UTF-8, LF line endings, final newlines, and 2-space
