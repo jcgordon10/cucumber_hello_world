@@ -1,3 +1,4 @@
+@api
 Feature: Todo API
 
   Scenario: Fetch an existing todo

@@ -15,6 +15,14 @@ npm run install:browsers   # downloads Chromium for Playwright
 Playwright's browser binaries aren't part of `npm install`; the second command
 downloads Chromium into `~/.cache/ms-playwright`.
 
+## Requirements
+
+- Node.js 22.18+, 24, or 26+ — declared in `package.json` `engines`. Native
+  TypeScript stripping needs 22.18+, and Cucumber 13 supports 22/24/26.
+- npm.
+- A graphical session only for `npm run codegen` and headed browser runs; the
+  normal test suite runs headless.
+
 ## Run
 
 ```shell
@@ -29,6 +37,22 @@ npx biome check .      # Biome: read-only check, fails on any diff
 npm run typecheck      # tsc --noEmit
 ```
 
+## Running part of the suite
+
+Cucumber accepts file paths, `file:line`, tag expressions, and name filters:
+
+```shell
+npx cucumber-js --config cucumber.mts features/api.feature
+npx cucumber-js --config cucumber.mts features/ui.feature:4
+npx cucumber-js --config cucumber.mts --tags "@ui"
+npx cucumber-js --config cucumber.mts --tags "not @ui and not @api"
+npx cucumber-js --config cucumber.mts --name "Add a todo"
+```
+
+The tag filter above runs only the offline greeting scenario. The API and UI
+scenarios need outbound network access (`jsonplaceholder.typicode.com` and
+`demo.playwright.dev`).
+
 ## Layout
 
 ```
@@ -37,6 +61,7 @@ tsconfig.json               # type-checking contract, not used at runtime
 biome.json                  # formatter + linter + import sorting
 .editorconfig               # editor-neutral indentation/line-ending settings
 .vscode/                    # extension recommendations and save actions
+.opencode/                  # project-local OpenCode skill (cucumber-docs)
 src/app/                        # product code under test
   greeter.ts
   todo-api.ts
@@ -90,8 +115,9 @@ inline step functions as the default, and either style is valid. This layout
 keeps step files as a readable index of the Gherkin vocabulary. The `import`
 glob only loads `*.steps.ts`; action modules are loaded through those imports.
 
-The API scenario calls `https://jsonplaceholder.typicode.com/todos/1`. Override
-the base URL with `API_BASE_URL` if you want to point it elsewhere.
+The API scenario calls `https://jsonplaceholder.typicode.com/todos/1` and is
+tagged `@api`. Override the base URL with `API_BASE_URL` if you want to point it
+elsewhere.
 
 ## Profiles
 
@@ -108,6 +134,38 @@ with `APP_URL`.
 
 The config file needs `--config` because Cucumber only auto-discovers
 `cucumber.{json,yaml,yml,js,cjs,mjs}`. The npm scripts pass the flag for you.
+
+## Environment variables
+
+All are read when `cucumber.mts` loads, so they apply to every profile:
+
+| Variable       | Default                                | Effect                                                                                           |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `API_BASE_URL` | `https://jsonplaceholder.typicode.com` | Base URL for the API client                                                                      |
+| `UI_BASE_URL`  | `https://demo.playwright.dev/todomvc/` | Target for the Playwright UI test                                                                |
+| `HEADED`       | unset                                  | `1` launches a visible browser with 100 ms slow-motion for `@ui` scenarios                       |
+| `APP_URL`      | `http://localhost:3000`                | Sets `worldParameters.baseUrl`; reserved for an app under test, unused by the current demo steps |
+
+Example:
+
+```shell
+UI_BASE_URL=https://demo.playwright.dev/todomvc/ HEADED=1 npm run test:ui
+```
+
+## TypeScript runtime notes
+
+Node executes the `.ts` files directly using native type stripping — there is no
+`tsx`/`ts-node` loader in this project. That has a few consequences:
+
+- Relative imports need explicit `.ts` extensions (`./world.ts`, `../app/greeter.ts`).
+- Type-only imports must say `import type`; `verbatimModuleSyntax` enforces it.
+- Only erasable TypeScript syntax runs. No `enum`, runtime `namespace`,
+  parameter properties, or `export =`; `erasableSyntaxOnly` catches these at
+  type-check time instead of letting Node fail at runtime.
+- `tsconfig.json` is not read at runtime. It exists for your editor and
+  `npm run typecheck`; Node never sees `strict`, `paths`, `target`, etc.
+- `cucumber.mts` is TypeScript ESM and needs `--config` because TypeScript config
+  filenames are not auto-discovered.
 
 ## Code quality and editor setup
 
@@ -219,6 +277,41 @@ formatOptions: {
 
 For a hosted, shareable report instead of a local file, Cucumber supports
 `--publish` to reports.cucumber.io (see `docs/publishing.md` in cucumber-js).
+
+## CI
+
+A minimal CI sequence:
+
+```shell
+npm ci
+npx playwright install --with-deps chromium
+npm run typecheck
+npx biome check .
+npm run test:ci
+```
+
+Use `npx biome check .` rather than `npm run check` in CI: `check` writes fixes,
+while the bare command fails if formatting or linting is off. `test:ci` writes
+timestamped HTML + JUnit reports into `reports/`. The API and UI scenarios need
+outbound network access.
+
+## Troubleshooting
+
+- **`Missing X server or $DISPLAY`** — Playwright codegen and headed runs need a
+  graphical session. Headless `npm test` and `npm run test:ui` do not.
+- **Chromium fails to launch because shared libraries are missing** — install
+  system dependencies with `npx playwright install-deps chromium` (needs sudo),
+  or `npx playwright install --with-deps chromium`.
+- **`ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`** — Node's type stripping cannot
+  transform enums, runtime namespaces, parameter properties, etc. See the
+  TypeScript runtime notes above.
+- **Config or support-code loading looks wrong** — add `DEBUG=cucumber`:
+
+  ```shell
+  DEBUG=cucumber npx cucumber-js --config cucumber.mts
+  ```
+- **A network test is flaky** — the API and UI scenarios call public sites. Run
+  only offline scenarios with `--tags "not @ui and not @api"`.
 
 ## Add a scenario
 
