@@ -15,5 +15,10 @@
   },
   "[jsonc]": {
     "editor.defaultFormatter": "biomejs.biome"
-  }
+  },
+  "[cucumber]": {
+    "editor.defaultFormatter": "CucumberOpen.cucumber-official"
+  },
+  "cucumber.features": ["features/**/*.feature"],
+  "cucumber.glue": ["src/**/*.ts"]
 }

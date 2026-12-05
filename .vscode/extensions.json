@@ -1,3 +1,7 @@
 {
-  "recommendations": ["biomejs.biome", "EditorConfig.EditorConfig"]
+  "recommendations": [
+    "biomejs.biome",
+    "cucumberopen.cucumber-official",
+    "EditorConfig.EditorConfig"
+  ]
 }

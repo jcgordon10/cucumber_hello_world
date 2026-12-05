@@ -74,10 +74,21 @@ Biome doesn't support them.
 indentation for editors that don't use Biome. Biome reads it too (via
 `formatter.useEditorconfig`), but `biome.json` wins on conflicts.
 
-The VS Code Biome (`biomejs.biome`) and EditorConfig (`EditorConfig.EditorConfig`)
-extensions are installed and recommended in `.vscode/extensions.json`.
-`.vscode/settings.json` sets Biome as the formatter for JS/TS/JSON and enables
-format-on-save plus Biome's safe-fix and organize-imports actions.
+The VS Code Biome (`biomejs.biome`), EditorConfig (`EditorConfig.EditorConfig`),
+and Cucumber (`CucumberOpen.cucumber-official`) extensions are recommended in
+`.vscode/extensions.json`. `.vscode/settings.json` sets Biome as the formatter
+for JS/TS/JSON, enables format-on-save plus Biome's safe-fix and organize-imports
+actions, and points the Cucumber extension at this project's layout:
+
+```json
+"cucumber.features": ["features/**/*.feature"],
+"cucumber.glue": ["src/**/*.ts"]
+```
+
+The `cucumber.glue` setting is necessary because the extension only looks in
+`features/**/*.ts` by default, while this project keeps step definitions under
+`src/`. With it, autocomplete, go-to-definition, undefined-step highlighting,
+and step generation work across the split.
 
 ## Reports
 
