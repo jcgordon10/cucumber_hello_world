@@ -16,6 +16,8 @@ npm install
 npm test             # default profile: progress + HTML report
 npm run test:local   # local profile: pretty + HTML report
 npm run test:ci      # ci profile: progress + HTML + JUnit, one retry
+npm run check        # Biome: format, lint, and import-order check (no writes)
+npm run check:write  # apply Biome formatting, lint fixes, and import sorting
 npm run typecheck    # tsc --noEmit
 ```
 
@@ -24,6 +26,9 @@ npm run typecheck    # tsc --noEmit
 ```
 cucumber.mts                # config + profiles (loaded with --config)
 tsconfig.json               # type-checking contract, not used at runtime
+biome.json                  # formatter + linter + import sorting
+.editorconfig               # editor-neutral indentation/line-ending settings
+.vscode/                    # extension recommendations and save actions
 src/index.ts                # application code under test
 src/todo-api.ts             # small HTTP client for the public todo API
 src/support/world.ts        # typed World, shares worldParameters with steps
@@ -52,6 +57,27 @@ with `APP_URL`.
 
 The config file needs `--config` because Cucumber only auto-discovers
 `cucumber.{json,yaml,yml,js,cjs,mjs}`. The npm scripts pass the flag for you.
+
+## Code quality and editor setup
+
+Biome handles formatting, linting, and import sorting for TypeScript and JSON.
+It is configured in `biome.json` with 2-space indentation, single quotes, no
+semicolons, and a 100-column line width. Gherkin files are excluded because
+Biome doesn't support them.
+
+- `npm run check` — read-only; fails if formatting, lint, or import order is off.
+- `npm run check:write` — applies all safe fixes and rewrites files.
+- `npm run format` / `npm run lint` — run just one tool.
+- `npm run typecheck` — TypeScript type checking, separate from Biome.
+
+`.editorconfig` sets UTF-8, LF line endings, final newlines, and 2-space
+indentation for editors that don't use Biome. Biome reads it too (via
+`formatter.useEditorconfig`), but `biome.json` wins on conflicts.
+
+The VS Code Biome (`biomejs.biome`) and EditorConfig (`EditorConfig.EditorConfig`)
+extensions are installed and recommended in `.vscode/extensions.json`.
+`.vscode/settings.json` sets Biome as the formatter for JS/TS/JSON and enables
+format-on-save plus Biome's safe-fix and organize-imports actions.
 
 ## Reports
 

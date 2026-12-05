@@ -9,10 +9,15 @@
     "test": "cucumber-js --config cucumber.mts",
     "test:local": "cucumber-js --config cucumber.mts -p local",
     "test:ci": "cucumber-js --config cucumber.mts -p ci",
+    "check": "biome check .",
+    "check:write": "biome check --write .",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
     "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@cucumber/cucumber": "^13.3.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"

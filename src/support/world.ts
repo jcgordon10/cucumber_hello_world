@@ -1,4 +1,4 @@
-import { World, setWorldConstructor } from '@cucumber/cucumber'
+import { setWorldConstructor, World } from '@cucumber/cucumber'
 import type { ApiResponse, Todo } from '../todo-api.ts'
 
 export interface TestParameters {
