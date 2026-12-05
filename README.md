@@ -61,7 +61,7 @@ tsconfig.json               # type-checking contract, not used at runtime
 biome.json                  # formatter + linter + import sorting
 .editorconfig               # editor-neutral indentation/line-ending settings
 .vscode/                    # extension recommendations and save actions
-.opencode/                  # project-local OpenCode skill (cucumber-docs)
+.opencode/                  # OpenCode config, commands, and skills
 src/app/                        # product code under test
   greeter.ts
   todo-api.ts
@@ -198,6 +198,19 @@ The `cucumber.glue` setting is necessary because the extension only looks in
 `features/**/*.ts` by default, while this project keeps step definitions under
 `src/`. With it, autocomplete, go-to-definition, undefined-step highlighting,
 and step generation work across the split.
+
+### Agent tooling
+
+`.opencode/` holds project-local OpenCode configuration:
+
+- `.opencode/skills/` — `cucumber-docs`, `playwright-docs`, and `opencode-docs`
+  skill indexes
+- `.opencode/commands/` — workflows that refresh those doc indexes
+- `.opencode/opencode.json` — configures the Playwright MCP server under
+  `mcp.servers.playwright` using `npx -y @playwright/mcp@latest --headless`
+
+The MCP server is headless so it works without a display. Remove `--headless`
+from the command array if you want to watch the MCP browser.
 
 ## UI tests with Playwright
 
