@@ -2,23 +2,31 @@
 
 A minimal [Cucumber.js](https://github.com/cucumber/cucumber-js) project written
 entirely in TypeScript, using native ES modules and Node's built-in type stripping.
-It includes a plain unit-style scenario and a real HTTP test against a public API.
+It includes a plain unit-style scenario, a real HTTP test against a public API,
+and a browser UI test driven by the Playwright library.
 
 ## Install
 
 ```shell
 npm install
+npm run install:browsers   # downloads Chromium for Playwright
 ```
+
+Playwright's browser binaries aren't part of `npm install`; the second command
+downloads Chromium into `~/.cache/ms-playwright`.
 
 ## Run
 
 ```shell
-npm test             # default profile: progress + HTML report
-npm run test:local   # local profile: pretty + HTML report
-npm run test:ci      # ci profile: progress + HTML + JUnit, one retry
-npm run check        # Biome: format, lint, and import-order check (no writes)
-npm run check:write  # apply Biome formatting, lint fixes, and import sorting
-npm run typecheck    # tsc --noEmit
+npm test               # default profile: progress + HTML report
+npm run test:local     # local profile: pretty + HTML report
+npm run test:ci        # ci profile: progress + HTML + JUnit, one retry
+npm run test:ui        # only @ui scenarios (headless Chromium)
+npm run test:ui:headed # same, with a visible browser and slow-motion
+npm run codegen        # record browser actions into Playwright code
+npm run check          # Biome: format, lint, and import-order check (no writes)
+npm run check:write    # apply Biome formatting, lint fixes, and import sorting
+npm run typecheck      # tsc --noEmit
 ```
 
 ## Layout
@@ -34,8 +42,11 @@ src/todo-api.ts             # small HTTP client for the public todo API
 src/support/world.ts        # typed World, shares worldParameters with steps
 src/support/steps.ts        # greeting step definitions
 src/support/api.steps.ts    # API step definitions
+src/support/browser.hooks.ts # Playwright browser/context/page lifecycle
+src/support/ui.steps.ts     # browser UI step definitions
 features/greeting.feature   # only .feature files live here
 features/api.feature        # public API scenario
+features/ui.feature         # @ui Playwright scenarios
 reports/                    # generated, timestamped HTML/JUnit reports (ignored)
 ```
 
@@ -89,6 +100,45 @@ The `cucumber.glue` setting is necessary because the extension only looks in
 `features/**/*.ts` by default, while this project keeps step definitions under
 `src/`. With it, autocomplete, go-to-definition, undefined-step highlighting,
 and step generation work across the split.
+
+## UI tests with Playwright
+
+This project installs **`playwright` (the library)**, not `@playwright/test`
+(Playwright Test, its own runner). Cucumber remains the runner; Playwright just
+launches Chromium and drives the page. `features/ui.feature` is tagged `@ui`,
+and `src/support/browser.hooks.ts` handles the lifecycle:
+
+- launches Chromium once per worker, lazily on the first `@ui` scenario
+- creates an isolated browser context and page per scenario
+- closes them afterwards
+- attaches a full-page screenshot to the HTML report when a UI scenario fails
+
+Selectors and actions live in `src/support/ui.steps.ts`. The target defaults to
+`https://demo.playwright.dev/todomvc/` and can be overridden with `UI_BASE_URL`.
+`npm run test:ui` runs only the UI scenarios; `npm run test:ui:headed` shows the
+browser with slow-motion for debugging.
+
+Because this is the library, there are **no web-first assertions** such as
+`expect(locator).toHaveText()`. Playwright's locators and actions still auto-wait,
+so the steps combine them with Node's `assert` and `locator.waitFor()`.
+
+### Recording actions and picking locators
+
+Playwright's code generator works without Playwright Test:
+
+```shell
+npx playwright codegen https://demo.playwright.dev/todomvc/
+```
+
+Interact with the page and it generates Playwright code with resilient locators;
+copy the actions into your step definitions rather than using the whole test
+file. For ad-hoc debugging, temporarily add `await this.page.pause()` to a step
+and run `npm run test:ui:headed` to open the Playwright Inspector, where you can
+step through actions and use "Pick Locator".
+
+The official Playwright VS Code extension (`ms-playwright.playwright`) is built
+around Playwright Test and won't run Cucumber scenarios. The CLI codegen and the
+Playwright Inspector are the useful tools in this setup.
 
 ## Reports
 

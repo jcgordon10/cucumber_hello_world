@@ -9,6 +9,10 @@
     "test": "cucumber-js --config cucumber.mts",
     "test:local": "cucumber-js --config cucumber.mts -p local",
     "test:ci": "cucumber-js --config cucumber.mts -p ci",
+    "test:ui": "cucumber-js --config cucumber.mts --tags @ui",
+    "test:ui:headed": "HEADED=1 cucumber-js --config cucumber.mts --tags @ui",
+    "codegen": "playwright codegen",
+    "install:browsers": "playwright install chromium",
     "check": "biome check .",
     "check:write": "biome check --write .",
     "format": "biome format --write .",
@@ -20,6 +24,7 @@
     "@biomejs/biome": "2.6.10",
     "@cucumber/cucumber": "^13.3.0",
     "@types/node": "^26.6.11",
+    "playwright": "^1.65.2",
     "typescript": "^7.0.2"
   }
 }
