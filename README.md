@@ -27,6 +27,7 @@ src/index.ts                # application code under test
 features/greeting.feature   # plain-language scenario
 features/support/world.ts   # typed World, shares worldParameters with steps
 features/support/steps.ts   # step definitions
+reports/                    # generated, timestamped HTML/JUnit reports (ignored)
 ```
 
 ## Profiles
@@ -34,9 +35,9 @@ features/support/steps.ts   # step definitions
 `cucumber.mts` has a `common` object shared by all profiles, so environment
 values live in one place:
 
-- `default` — progress output plus `cucumber-report.html`
-- `local` — rich terminal output plus `cucumber-report.html`
-- `ci` — progress, `cucumber-report.html`, `junit-report.xml`, and one retry
+- `default` — progress output plus a timestamped HTML report
+- `local` — rich terminal output plus a timestamped HTML report
+- `ci` — progress, timestamped HTML + JUnit reports, and one retry
 
 Select a profile with `-p`, e.g. `npx cucumber-js --config cucumber.mts -p ci`.
 `worldParameters.baseUrl` defaults to `http://localhost:3000` and is overridable
@@ -47,9 +48,22 @@ The config file needs `--config` because Cucumber only auto-discovers
 
 ## Reports
 
-Every profile writes a standalone HTML report to `cucumber-report.html`; open it
-directly in a browser. It includes search, status filters, error details, and
-attachments rendered in place, and needs no server or network access.
+Every run writes its reports into `reports/`, named with a UTC timestamp so runs
+don't overwrite each other:
+
+```
+reports/cucumber-2026-12-04T19-15-00-123Z.html
+reports/junit-2026-12-04T19-15-00-123Z.xml   # ci profile only
+```
+
+The timestamp is computed when `cucumber.mts` loads, so both files from one run
+share it. Open the newest HTML report directly in a browser — it's a standalone
+page with search, status filters, error details, and inline attachments, needing
+no server or network:
+
+```shell
+xdg-open "$(ls -t reports/*.html | head -1)"
+```
 
 Attachments are embedded in the page by default, so the file stays portable but
 can grow large. To write them as sibling files instead:

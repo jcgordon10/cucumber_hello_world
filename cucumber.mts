@@ -1,6 +1,10 @@
 import type { IConfiguration } from '@cucumber/cucumber'
 
-const htmlReport = 'html:cucumber-report.html'
+// Evaluated once per run, so every formatter shares the same timestamp.
+const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+const reportsDir = 'reports'
+const htmlReport = `html:${reportsDir}/cucumber-${stamp}.html`
+const junitReport = `junit:${reportsDir}/junit-${stamp}.xml`
 
 // Shared across every profile so environment-specific values aren't repeated.
 const common = {
@@ -22,6 +26,6 @@ export const local = {
 
 export const ci = {
   ...common,
-  format: ['progress', htmlReport, 'junit:junit-report.xml'],
+  format: ['progress', htmlReport, junitReport],
   retry: 1,
 } satisfies Partial<IConfiguration>
