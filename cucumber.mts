@@ -8,7 +8,7 @@ const junitReport = `junit:${reportsDir}/junit-${stamp}.xml`
 
 // Shared across every profile so environment-specific values aren't repeated.
 const common = {
-  import: ['src/support/**/*.ts'],
+  import: ['src/support/world.ts', 'src/support/hooks/**/*.ts', 'src/support/steps/**/*.ts'],
   worldParameters: {
     baseUrl: process.env.APP_URL ?? 'http://localhost:3000',
     apiBaseUrl: process.env.API_BASE_URL ?? 'https://jsonplaceholder.typicode.com',

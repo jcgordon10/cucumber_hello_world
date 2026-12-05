@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Then, When } from '@cucumber/cucumber'
-import { Greeter } from '../index.ts'
-import type { TestWorld } from './world.ts'
+import { Greeter } from '../../app/greeter.ts'
+import type { TestWorld } from '../world.ts'
 
 When('the greeter says hello', function (this: TestWorld) {
   this.whatIHeard = new Greeter().sayHello()

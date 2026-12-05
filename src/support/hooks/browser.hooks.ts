@@ -1,6 +1,6 @@
 import { After, AfterAll, Before, Status, setDefaultTimeout } from '@cucumber/cucumber'
 import { type Browser, chromium } from 'playwright'
-import type { TestWorld } from './world.ts'
+import type { TestWorld } from '../world.ts'
 
 // UI steps need more than Cucumber's 5s default.
 setDefaultTimeout(30_000)

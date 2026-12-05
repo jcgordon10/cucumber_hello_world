@@ -37,18 +37,26 @@ tsconfig.json               # type-checking contract, not used at runtime
 biome.json                  # formatter + linter + import sorting
 .editorconfig               # editor-neutral indentation/line-ending settings
 .vscode/                    # extension recommendations and save actions
-src/index.ts                # application code under test
-src/todo-api.ts             # small HTTP client for the public todo API
-src/support/world.ts        # typed World, shares worldParameters with steps
-src/support/steps.ts        # greeting step definitions
-src/support/api.steps.ts    # API step definitions
-src/support/browser.hooks.ts # Playwright browser/context/page lifecycle
-src/support/ui.steps.ts     # browser UI step definitions
-features/greeting.feature   # only .feature files live here
-features/api.feature        # public API scenario
-features/ui.feature         # @ui Playwright scenarios
-reports/                    # generated, timestamped HTML/JUnit reports (ignored)
+src/app/                        # product code under test
+  greeter.ts
+  todo-api.ts
+src/support/                    # Cucumber test infrastructure
+  world.ts                      # typed World; exposes the TodoMVC page object
+  pages/todo-mvc.page.ts        # Playwright page object for TodoMVC
+  steps/greeting.steps.ts
+  steps/api.steps.ts
+  steps/ui.steps.ts
+  hooks/browser.hooks.ts        # Playwright browser lifecycle
+features/greeting.feature       # only .feature files live here
+features/api.feature            # public API scenario
+features/ui.feature             # @ui Playwright scenarios
+reports/                        # generated, timestamped HTML/JUnit reports (ignored)
 ```
+
+`src/app/` is the product code under test. `src/support/` is Cucumber test
+infrastructure: World, hooks, page objects, and step definitions. Keeping them
+apart means Cucumber only loads the support files it needs, and the World is not
+mixed in with application code.
 
 The API scenario calls `https://jsonplaceholder.typicode.com/todos/1`. Override
 the base URL with `API_BASE_URL` if you want to point it elsewhere.
@@ -106,15 +114,17 @@ and step generation work across the split.
 This project installs **`playwright` (the library)**, not `@playwright/test`
 (Playwright Test, its own runner). Cucumber remains the runner; Playwright just
 launches Chromium and drives the page. `features/ui.feature` is tagged `@ui`,
-and `src/support/browser.hooks.ts` handles the lifecycle:
+and `src/support/hooks/browser.hooks.ts` handles the lifecycle:
 
 - launches Chromium once per worker, lazily on the first `@ui` scenario
 - creates an isolated browser context and page per scenario
 - closes them afterwards
 - attaches a full-page screenshot to the HTML report when a UI scenario fails
 
-Selectors and actions live in `src/support/ui.steps.ts`. The target defaults to
-`https://demo.playwright.dev/todomvc/` and can be overridden with `UI_BASE_URL`.
+Selectors and actions live in the `TodoMvcPage` page object
+(`src/support/pages/todo-mvc.page.ts`); the Gherkin steps stay thin. The target
+defaults to `https://demo.playwright.dev/todomvc/` and can be overridden with
+`UI_BASE_URL`.
 `npm run test:ui` runs only the UI scenarios; `npm run test:ui:headed` shows the
 browser with slow-motion for debugging.
 
@@ -175,4 +185,4 @@ For a hosted, shareable report instead of a local file, Cucumber supports
 
 1. Write the scenario in a `.feature` file under `features/`.
 2. Run `npm test`; undefined steps are printed as snippets.
-3. Implement the snippets in `src/support/steps.ts`.
+3. Implement the snippets in `src/support/steps/`.

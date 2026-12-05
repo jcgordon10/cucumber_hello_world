@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Then, When } from '@cucumber/cucumber'
-import { TodoApi } from '../todo-api.ts'
-import type { TestWorld } from './world.ts'
+import { TodoApi } from '../../app/todo-api.ts'
+import type { TestWorld } from '../world.ts'
 
 When(
   'I request todo {int} from the todo API',
