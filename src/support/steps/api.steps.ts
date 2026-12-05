@@ -1,32 +1,14 @@
-import assert from 'node:assert/strict'
 import { Then, When } from '@cucumber/cucumber'
-import { TodoApi } from '../../app/todo-api.ts'
-import type { TestWorld } from '../world.ts'
+import {
+  assertResponseContainsTodo,
+  assertResponseIsJson,
+  assertResponseStatus,
+  assertTodoTitleIsNotEmpty,
+  requestTodo,
+} from '../actions/api.actions.ts'
 
-When(
-  'I request todo {int} from the todo API',
-  { timeout: 10_000 },
-  async function (this: TestWorld, id: number) {
-    this.apiResponse = await new TodoApi(this.parameters.apiBaseUrl).getTodo(id)
-  },
-)
-
-Then('the response status should be {int}', function (this: TestWorld, expectedStatus: number) {
-  assert.ok(this.apiResponse, 'No API response recorded')
-  assert.equal(this.apiResponse.status, expectedStatus)
-})
-
-Then('the response should be JSON', function (this: TestWorld) {
-  assert.ok(this.apiResponse, 'No API response recorded')
-  assert.match(this.apiResponse.contentType ?? '', /^application\/json/)
-})
-
-Then('the response should contain todo {int}', function (this: TestWorld, expectedId: number) {
-  assert.ok(this.apiResponse, 'No API response recorded')
-  assert.equal(this.apiResponse.body.id, expectedId)
-})
-
-Then('the todo title should not be empty', function (this: TestWorld) {
-  assert.ok(this.apiResponse, 'No API response recorded')
-  assert.ok(this.apiResponse.body.title.trim().length > 0, 'Todo title was empty')
-})
+When('I request todo {int} from the todo API', { timeout: 10_000 }, requestTodo)
+Then('the response status should be {int}', assertResponseStatus)
+Then('the response should be JSON', assertResponseIsJson)
+Then('the response should contain todo {int}', assertResponseContainsTodo)
+Then('the todo title should not be empty', assertTodoTitleIsNotEmpty)

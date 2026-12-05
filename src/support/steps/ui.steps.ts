@@ -1,23 +1,14 @@
-import assert from 'node:assert/strict'
 import { Given, Then, When } from '@cucumber/cucumber'
-import type { TestWorld } from '../world.ts'
+import {
+  addTodo,
+  assertTodoIsCompleted,
+  assertTodoListContains,
+  completeTodo,
+  openTodoMvc,
+} from '../actions/ui.actions.ts'
 
-Given('I open the TodoMVC app', async function (this: TestWorld) {
-  await this.todoMvc.open(this.parameters.uiBaseUrl)
-})
-
-When('I add a todo {string}', async function (this: TestWorld, title: string) {
-  await this.todoMvc.addTodo(title)
-})
-
-When('I complete the todo {string}', async function (this: TestWorld, title: string) {
-  await this.todoMvc.completeTodo(title)
-})
-
-Then('the todo list should contain {string}', async function (this: TestWorld, title: string) {
-  assert.equal(await this.todoMvc.todoTitle(title), title)
-})
-
-Then('the todo {string} should be completed', async function (this: TestWorld, title: string) {
-  assert.equal(await this.todoMvc.isCompleted(title), true)
-})
+Given('I open the TodoMVC app', openTodoMvc)
+When('I add a todo {string}', addTodo)
+When('I complete the todo {string}', completeTodo)
+Then('the todo list should contain {string}', assertTodoListContains)
+Then('the todo {string} should be completed', assertTodoIsCompleted)

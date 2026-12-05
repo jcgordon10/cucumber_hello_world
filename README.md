@@ -42,11 +42,14 @@ src/app/                        # product code under test
   todo-api.ts
 src/support/                    # Cucumber test infrastructure
   world.ts                      # typed World; exposes the TodoMVC page object
+  actions/greeting.actions.ts   # named step implementations
+  actions/api.actions.ts
+  actions/ui.actions.ts
+  hooks/browser.hooks.ts        # Playwright browser lifecycle
   pages/todo-mvc.page.ts        # Playwright page object for TodoMVC
-  steps/greeting.steps.ts
+  steps/greeting.steps.ts       # registration only
   steps/api.steps.ts
   steps/ui.steps.ts
-  hooks/browser.hooks.ts        # Playwright browser lifecycle
 features/greeting.feature       # only .feature files live here
 features/api.feature            # public API scenario
 features/ui.feature             # @ui Playwright scenarios
@@ -57,6 +60,33 @@ reports/                        # generated, timestamped HTML/JUnit reports (ign
 infrastructure: World, hooks, page objects, and step definitions. Keeping them
 apart means Cucumber only loads the support files it needs, and the World is not
 mixed in with application code.
+
+### Step definitions vs actions
+
+Step files contain **only registrations**. The behavior lives in separately
+named functions under `src/support/actions/`, which are passed by reference:
+
+```ts
+// steps/ui.steps.ts
+When('I add a todo {string}', addTodo)
+```
+
+```ts
+// actions/ui.actions.ts
+export async function addTodo(this: TestWorld, title: string): Promise<void> {
+  await this.todoMvc.addTodo(title)
+}
+```
+
+This works because Cucumber calls regular functions with the World as `this`
+(see the cucumber-js FAQ on `Function.prototype.apply` and arrow functions).
+The `this: TestWorld` annotation is erased at runtime and gives full type safety
+inside the implementation. Actions delegate UI mechanics to page objects and
+HTTP mechanics to clients; only orchestration and assertions live in actions.
+
+The split is a project convention, not a Cucumber requirement. The docs show
+inline step functions as the default, and either style is valid. This layout
+keeps step files as a readable index of the Gherkin vocabulary.
 
 The API scenario calls `https://jsonplaceholder.typicode.com/todos/1`. Override
 the base URL with `API_BASE_URL` if you want to point it elsewhere.
@@ -122,9 +152,10 @@ and `src/support/hooks/browser.hooks.ts` handles the lifecycle:
 - attaches a full-page screenshot to the HTML report when a UI scenario fails
 
 Selectors and actions live in the `TodoMvcPage` page object
-(`src/support/pages/todo-mvc.page.ts`); the Gherkin steps stay thin. The target
-defaults to `https://demo.playwright.dev/todomvc/` and can be overridden with
-`UI_BASE_URL`.
+(`src/support/pages/todo-mvc.page.ts`), with test orchestration in
+`src/support/actions/ui.actions.ts`; the Gherkin step files only register
+expressions. The target defaults to `https://demo.playwright.dev/todomvc/` and
+can be overridden with `UI_BASE_URL`.
 `npm run test:ui` runs only the UI scenarios; `npm run test:ui:headed` shows the
 browser with slow-motion for debugging.
 
@@ -185,4 +216,6 @@ For a hosted, shareable report instead of a local file, Cucumber supports
 
 1. Write the scenario in a `.feature` file under `features/`.
 2. Run `npm test`; undefined steps are printed as snippets.
-3. Implement the snippets in `src/support/steps/`.
+3. Add the registration to the matching `src/support/steps/*.steps.ts`.
+4. Add the implementation to `src/support/actions/*.actions.ts`, delegating
+   reusable UI or HTTP behavior to a page object or client.
