@@ -5,7 +5,7 @@ import {
   assertTodoListContains,
   completeTodo,
   openTodoMvc,
-} from '../actions/ui.actions.ts'
+} from './ui.actions.ts'
 
 Given('I open the TodoMVC app', openTodoMvc)
 When('I add a todo {string}', addTodo)

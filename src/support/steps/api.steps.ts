@@ -5,7 +5,7 @@ import {
   assertResponseStatus,
   assertTodoTitleIsNotEmpty,
   requestTodo,
-} from '../actions/api.actions.ts'
+} from './api.actions.ts'
 
 When('I request todo {int} from the todo API', { timeout: 10_000 }, requestTodo)
 Then('the response status should be {int}', assertResponseStatus)
