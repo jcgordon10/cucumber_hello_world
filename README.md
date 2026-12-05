@@ -173,6 +173,12 @@ Playwright's code generator works without Playwright Test:
 npx playwright codegen https://demo.playwright.dev/todomvc/
 ```
 
+Codegen opens a **headed** browser, so it needs a graphical session (`DISPLAY`
+or Wayland) and cannot run headless. If `npm run codegen` fails with "Missing X
+server or $DISPLAY", run it from a desktop terminal, forward X over SSH, or
+record on a machine with a display. A bare `xvfb-run` is not enough because you
+can't see or interact with the recorder window.
+
 Interact with the page and it generates Playwright code with resilient locators;
 copy the actions into your step definitions rather than using the whole test
 file. For ad-hoc debugging, temporarily add `await this.page.pause()` to a step
